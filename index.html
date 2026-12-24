@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carta de Natal</title>
+<meta name="claude:search" content="Carta de Natal interativa em português, feita para celular. Em uma noite de neve com pinheiros, a pessoa toca em um envelope vermelho com selo dourado, as luzes acendem, o papel sai e se desdobra mostrando a mensagem. Também conhecida como cartão de Natal digital ou envelope animado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3529">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* ===== IDENTIDADE: troque as cores e fontes aqui ===== */
+:root{
+  color-scheme:light;
+  --campo:#0b3529;       /* noite verde-pinheiro */
+  --campo2:#17604a;      /* clarão perto da neve */
+  --envelope:#cc1b2b;
+  --aba:#dc2a3a;
+  --forro:#14503d;       /* forro do envelope */
+  --ouro:#f3c552;
+  --neve:#f4f8f6;
+  --papel:#ffffff;
+  --verso:#efeeec;
+  --sombra:#03150f;
+  --tinta:#1d1d1f;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;
+  --carta:ui-serif,"New York","Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(var(--campo) 35%,var(--campo2)) fixed;color:#fff;font:400 17px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+
+.tela{z-index:2;position:fixed;inset:0;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;
+  padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);line-height:1.05;letter-spacing:-.025em;text-align:center;text-wrap:balance;max-width:9em}
+.dica{align-self:start;margin:34px 0 0;font-size:17px}
+
+.env{--w:min(84vw,400px,58vh);position:relative;width:var(--w);aspect-ratio:340/240;perspective:1100px;border-radius:16px;transition:scale .35s cubic-bezier(.2,.9,.25,1)}
+.env:active{scale:.965}
+.env:focus-visible{outline:3px solid #fff;outline-offset:10px}
+.env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.sombra{position:absolute;inset:12% 5% -5%;border-radius:20px;background:var(--sombra);opacity:.55;filter:blur(26px)}
+.nota{position:absolute;z-index:1;left:5%;width:90%;bottom:4%;border-radius:5px;background:var(--verso)}
+.bolso{z-index:3}
+.aba{position:absolute;inset:0;z-index:4;transform-origin:50% 0;transform-style:preserve-3d}
+.aba svg{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.aba .tras{transform:rotateX(180deg) scaleY(-1);transform-origin:50% 0}
+
+/* papel */
+.palco{z-index:5;position:fixed;left:50%;top:50%;width:var(--pw);height:var(--ph);margin:calc(var(--ph)/-2 - 28px) 0 0 calc(var(--pw)/-2)}
+.dobras{perspective:1600px;pointer-events:none}
+.mov{position:absolute;inset:0;transform-style:preserve-3d}
+.p{position:absolute;left:0;width:100%;height:calc(var(--ph)/3 + .5px);transform-style:preserve-3d}
+.p:nth-child(1){top:calc(var(--ph)/3)}
+.p:nth-child(2){top:calc(var(--ph)/3*2);transform-origin:50% 0}
+.p:nth-child(3){top:0;transform-origin:50% 100%}
+.f,.v{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--papel)}
+.v{background:var(--verso);transform:rotateX(180deg)}
+.p:nth-child(3) .f,.p:nth-child(2) .v{border-radius:6px 6px 0 0}
+.p:nth-child(2) .f,.p:nth-child(3) .v{border-radius:0 0 6px 6px}
+.f i{position:absolute;inset:0;background:#2a0a0d;opacity:0}
+.f .texto{position:absolute;left:0;width:100%;height:var(--ph);overflow:hidden}
+
+.folha{border-radius:6px;background:var(--papel);box-shadow:0 30px 60px -18px #03150fb3;outline:none;overflow:hidden}
+.folha .texto{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vinco::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#0000 calc(33.33% - 9px),#00000009 33.33%,#0000 calc(33.33% + 1px),#0000 calc(66.66% - 9px),#00000009 66.66%,#0000 calc(66.66% + 1px))}
+.texto{color:var(--tinta);font:400 17.5px/1.5 var(--carta);padding:36px 28px 26px;scrollbar-width:none}
+.texto::-webkit-scrollbar{display:none}
+.texto h2{margin:0 0 14px;font:600 28px/1.1 var(--carta);letter-spacing:-.015em}
+.texto p{margin:0 0 13px;text-wrap:pretty}
+.texto .fim{margin:20px 0 0;font-weight:600}
+@media(min-width:600px){.texto{padding:48px 60px 36px}}
+
+.fechar{z-index:6;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;height:48px;padding:0 26px;border-radius:24px;font-weight:600;
+  background:#b3101f;box-shadow:0 8px 20px -8px var(--sombra);transition:scale .25s cubic-bezier(.2,.9,.25,1)}
+.fechar:active{scale:.94}
+.fechar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* cenário */
+#neve,.luzes,.vila{position:fixed;left:0;width:100%;pointer-events:none}
+#neve{inset:0;height:100%;z-index:4}
+.luzes{top:env(safe-area-inset-top);height:70px;z-index:1;overflow:visible}
+.luzes .b{opacity:.38;transition:opacity .35s}
+.luzes .h{opacity:0;transition:opacity .5s}
+.acesa .b{opacity:1}.acesa .h{opacity:.42}
+.vila{bottom:0;height:max(150px,21vh,13.6vw);overflow:visible;z-index:3}
+.guirlanda{display:block;width:calc(100% + 24px);margin:-22px -12px 8px}
+</style>
+</head>
+<body>
+
+<!-- ===== TEXTO DA CARTA: edite só aqui ===== -->
+<template id="carta">
+  <h2>Feliz Natal, amor.</h2>
+  <p>Esse ano teve muita estrada entre o Rio e São Paulo, e eu faria tudo de novo só para ver você.</p>
+  <p>Com você, até dia ruim fica mais leve. A gente fala besteira, ri de tudo e, quando vejo, já passou.</p>
+  <p>Agora vem a faculdade, e eu escolhi este presente para você usar bastante. Vou te apoiar em cada passo dessa fase nova, e você pode contar comigo para tudo.</p>
+  <p>Obrigado por cuidar de mim e me deixar cuidar de você. Te amo muito, minha princesa.</p>
+  <p class="fim">Do seu jumento e namorado</p>
+</template>
+
+<svg class="luzes" id="luzes" aria-hidden="true"></svg>
+<svg class="vila" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="vila"></svg>
+<canvas id="neve" aria-hidden="true"></canvas>
+
+<main class="tela" id="tela">
+  <h1 id="titulo">Chegou uma carta de Natal</h1>
+  <button class="env" id="env" aria-label="Abrir a carta de Natal">
+    <span class="sombra"></span>
+    <svg viewBox="0 0 340 240" aria-hidden="true"><defs><pattern id="forro" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="var(--forro)"/><path id="e" d="M8.500 3.500l1.500 3.500 3.500 1.500-3.500 1.500-1.500 3.500-1.500-3.500-3.500-1.500 3.500-1.500Z" fill="var(--ouro)"/><use href="#e" x="17" y="17"/></pattern></defs><rect width="340" height="240" rx="14" fill="url(#forro)"/></svg>
+    <span class="nota" id="nota"></span>
+    <svg class="bolso" viewBox="0 0 340 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+        <filter id="s" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="-1.5" stdDeviation="3" flood-color="#3a0309" flood-opacity=".4"/></filter>
+        <clipPath id="c"><path d="M0 0H340V226a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14Z"/></clipPath>
+      </defs>
+      <g clip-path="url(#c)">
+        <path d="M0 8 160 128q10 8 0 16L0 240Z" fill="var(--envelope)"/>
+        <path d="M340 8 180 128q-10 8 0 16L340 240Z" fill="var(--envelope)"/>
+        <g filter="url(#s)"><path d="M-6 246 152 120q18-13 36 0L346 246Z" fill="var(--envelope)"/><path d="M-6 246 152 120q18-13 36 0L346 246Z" fill="url(#g1)"/></g>
+      </g>
+    </svg>
+    <span class="aba" id="aba">
+      <svg class="tras" viewBox="0 0 340 240" aria-hidden="true"><path d="M14 0H326Q340 0 336 10L188 142q-18 15-36 0L4 10Q0 0 14 0Z" fill="url(#forro)"/></svg>
+      <svg viewBox="0 0 340 240" aria-hidden="true">
+        <defs><filter id="s2" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3a0309" flood-opacity=".45"/></filter></defs>
+        <g filter="url(#s2)"><path d="M14 0H326Q340 0 336 10L188 142q-18 15-36 0L4 10Q0 0 14 0Z" fill="var(--aba)"/></g>
+        <path d="M14 .7H326" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+        <path d="M170 95c9-1 13 4 19 8s9 11 8 19-3 14-9 19-12 7-19 7-14-2-19-8-7-11-7-19 3-14 8-19 11-6 19-7Z" fill="var(--ouro)" filter="url(#s2)"/>
+        <circle cx="170" cy="122" r="19" fill="#e2ae35"/>
+        <path d="M170 107.500l4.300 9.300 10.200 1.200-7.500 7 2 10.100-9-5-9 5 2-10.100-7.500-7 10.200-1.200Z" fill="#fff3cf"/>
+      </svg>
+    </span>
+  </button>
+  <p class="dica" id="dica">Toque para abrir</p>
+</main>
+
+<div class="palco dobras" id="dobras" aria-hidden="true" hidden><div class="mov" id="mov"></div></div>
+<section class="palco folha vinco" id="folha" role="dialog" aria-modal="true" aria-label="Carta" tabindex="-1" hidden><div class="texto" id="texto"></div></section>
+<button class="fechar" id="fechar" hidden>Guardar carta</button>
+
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const tela=$('tela'),env=$('env'),nota=$('nota'),aba=$('aba'),dobras=$('dobras'),mov=$('mov'),folha=$('folha'),texto=$('texto'),fechar=$('fechar');
+
+// galho de pinheiro com frutinhas, desenhado agulha por agulha
+const guirlanda=()=>{
+  let a='',b='';const y=x=>14+20*Math.sin(Math.PI*x/300);
+  for(let x=6,i=0;x<=294;x+=2.6,i++){
+    const l=11+(i*7%5),d=x<150?1:-1,c=['#14503d','#1f6b50','#2f8562'][i%3];
+    for(const v of[-1,1])a+=`<path d="M${x} ${y(x).toFixed(1)}l${d*l*.75} ${v*l*.8}" stroke="${c}"/>`}
+  for(const x of[40,95,150,205,260])for(const[u,v]of[[-4,1],[4,0],[0,7]])b+=`<circle cx="${x+u}" cy="${(y(x)+v).toFixed(1)}" r="4.300" fill="#cc1b2b"/><circle cx="${x+u-1.3}" cy="${(y(x)+v-1.4).toFixed(1)}" r="1.100" fill="#fff" opacity=".8"/>`;
+  return`<svg class="guirlanda" viewBox="0 0 300 54" aria-hidden="true"><g stroke-width="1.700" stroke-linecap="round">${a}</g>${b}</svg>`};
+const conteudo=guirlanda()+$('carta').innerHTML;
+
+// vila na neve
+const pinho=(x,y,h,c)=>{const w=h*.3;let p=`<path d="M${x-h*.03} ${y-h*.1}h${h*.06}v${h*.14}h${-h*.06}Z" fill="#3b2a20"/>`;
+  for(const[t,b,k]of[[.45,.08,1],[.72,.32,.76],[1,.58,.5]])p+=`<path d="M${x} ${y-h*t}L${x+w*k} ${y-h*b}Q${x} ${y-h*(b-.05)} ${x-w*k} ${y-h*b}Z" fill="${c}"/><path d="M${x} ${y-h*t}l${w*k*.42} ${h*(t-b)*.42}q${-w*k*.2} ${-h*.03} ${-w*k*.4} ${h*.02}t${-w*k*.44} ${-h*.02}Z" fill="#f4f8f6"/>`;
+  return p};
+$('vila').innerHTML=`<path d="M-400 92Q-150 60 60 88T400 70T800 90V160H-400Z" fill="#a9c9bd"/>`
+  +[[-150,92,70],[-90,88,86],[-30,90,64],[22,92,84],[62,94,58],[352,84,88],[392,84,62],[440,86,84],[510,90,66]].map(a=>pinho(...a,'#0f4634')).join('')
+  +`<g><path d="M262 66h52v36h-52Z" fill="#8c1420"/><path d="M296 42h9v18h-9Z" fill="#5d0d16"/><path d="M254 70 288 42l34 28Z" fill="#f4f8f6"/><path d="M270 78h12v12h-12ZM294 78h12v12h-12Z" fill="#f3c552"/><path d="M276 78v12M270 84h12M300 78v12M294 84h12" stroke="#8c1420" stroke-width="1.500"/></g>`
+  +`<path d="M-400 116Q-200 88 0 112T300 100T800 118V161H-400Z" fill="#f4f8f6"/>`
+  +[[-60,126,70],[36,128,60],[376,124,72],[470,126,64]].map(a=>pinho(...a,'#17604a')).join('');
+
+// cordão de luzes: acende quando o envelope abre
+const cordao=()=>{
+  const W=innerWidth,n=Math.max(2,Math.round(W/190)),v=W/n,c=['#f3c552','#ff5a5f','#fff3cf','#7fd6b0'];let fio='M0 6',o='';
+  for(let i=0,k=0;i<n;i++){fio+=`Q${i*v+v/2} 58 ${(i+1)*v} 6`;
+    for(const t of[.12,.31,.5,.69,.88]){const x=(i+t)*v,y=6+104*t*(1-t),q=c[k%4],d=`style="transition-delay:${k++*45}ms"`;
+      o+=`<circle class="h" cx="${x}" cy="${y+10}" r="15" fill="${q}" filter="url(#brilho)" ${d}/><path d="M${x-2.5} ${y-1}h5v5h-5Z" fill="#03150f"/><path class="b" d="M${x} ${y+17}c-7-5-6-13-2.500-13h5c3.500 0 4.500 8-2.500 13Z" fill="${q}" ${d}/>`}}
+  $('luzes').innerHTML=`<defs><filter id="brilho" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="${fio}" fill="none" stroke="#03150f" stroke-width="1.800"/>${o}`};
+cordao();addEventListener('resize',cordao);
+texto.innerHTML=conteudo;
+// painéis: 0 = meio, 1 = baixo, 2 = topo
+mov.innerHTML=[1,2,0].map(n=>`<div class="p"><div class="f"><div class="texto" style="top:calc(var(--ph)/-3*${n})">${conteudo}</div><i></i></div><div class="v"></div></div>`).join('');
+const [meio,baixo,topo]=mov.children;
+
+// mola amostrada em linear(); navegadores antigos usam bezier
+const mola=(zeta,w)=>{
+  if(!CSS.supports('transition-timing-function','linear(0,1)'))return'cubic-bezier(.2,.9,.25,1)';
+  const wd=w*Math.sqrt(1-zeta*zeta),pts=[];
+  for(let i=0;i<=40;i++){const t=i/40;pts.push(i===40?1:(1-Math.exp(-zeta*w*t)*(Math.cos(wd*t)+zeta*w/wd*Math.sin(wd*t))).toFixed(4))}
+  return`linear(${pts})`};
+const SUAVE=mola(.92,8),VIVA=mola(.72,9),ENTRA='cubic-bezier(.5,0,.9,.5)',SAI='cubic-bezier(.3,0,.2,1)';
+const anima=(el,kf,duration,easing=SUAVE,delay=0)=>{
+  const a=el.animate(kf,{duration,easing,delay,fill:'both'});
+  return a.finished.then(()=>{try{a.commitStyles()}catch{}a.cancel()})};
+const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let vento=0,ph,pw,ocupado=false,aberta=false;
+const medir=()=>{
+  pw=Math.min(innerWidth-32,560);ph=Math.round(Math.min(innerHeight-116,pw*2.05,820));
+  root.style.setProperty('--pw',pw+'px');root.style.setProperty('--ph',ph+'px');
+  nota.style.height=Math.min(env.offsetHeight*.92,env.offsetWidth*.9*(ph/3)/pw)+'px'};
+medir();addEventListener('resize',medir);
+
+// posição que encaixa o painel do meio exatamente sobre o papel do envelope
+const encaixe=()=>{
+  const n=nota.getBoundingClientRect(),d=dobras.getBoundingClientRect();
+  return`translate(${n.left+n.width/2-d.left-d.width/2}px,${n.top+n.height/2-d.top-d.height/2}px) scale(${n.width/pw})`};
+const T0='translateZ(2px) rotateX(-180deg)',T1='translateZ(0px) rotateX(0deg)',B0='translateZ(1px) rotateX(180deg)';
+const luz=(p,a,b,t,d=0)=>anima(p.querySelector('i'),{opacity:[a,b]},t,SAI,d);
+const rolar=y=>mov.querySelectorAll('.texto').forEach(e=>e.scrollTop=y);
+const textos=[$('titulo'),$('dica')];
+
+// ===== SONS: gerados no código, sem arquivos. VOLUME de 0 a 1 =====
+const VOLUME=.8;let ac,saida;
+const ligarSom=()=>{try{
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+    const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=8;
+    saida=ac.createGain();saida.gain.value=VOLUME;saida.connect(lim);lim.connect(ac.destination)}
+  if(ac.state!=='running')ac.resume().catch(()=>{})}catch{ac=null}};
+// papel = chiado filtrado + estalinhos irregulares das fibras
+const papel=(quando,dur,de,ate,vol,estalos)=>{
+  if(!ac)return;const sr=ac.sampleRate,n=dur*sr|0,b=ac.createBuffer(1,n,sr),d=b.getChannelData(0);
+  let g=0,alvo=0,e=0;
+  for(let i=0;i<n;i++){const t=i/n;
+    if(i%(sr*.006|0)===0)alvo=.25+Math.random()*.75;
+    g+=(alvo-g)*.004;
+    if(Math.random()<estalos/sr)e=.5+Math.random()*.9;
+    e*=.9955;
+    d[i]=(Math.random()*2-1)*(g*.45+e)*Math.min(1,t/.12)*Math.pow(1-t,1.4)}
+  const t0=ac.currentTime+quando,src=ac.createBufferSource(),bp=ac.createBiquadFilter(),hp=ac.createBiquadFilter(),v=ac.createGain();
+  src.buffer=b;bp.type='bandpass';bp.Q.value=.6;bp.frequency.setValueAtTime(de,t0);bp.frequency.exponentialRampToValueAtTime(ate,t0+dur);
+  hp.type='highpass';hp.frequency.value=350;v.gain.value=vol;
+  src.connect(bp);bp.connect(hp);hp.connect(v);v.connect(saida);src.start(t0)};
+// batida surda e curta: selo soltando, papel assentando, aba fechando
+const toque=(quando,hz,vol)=>{
+  if(!ac)return;const t=ac.currentTime+quando,o=ac.createOscillator(),v=ac.createGain();
+  o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.45,t+.09);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+.13);
+  o.connect(v);v.connect(saida);o.start(t);o.stop(t+.15)};
+const SOM={
+  abrirAba(){toque(0,420,.3);papel(0,.07,3800,2600,.9,300);papel(.05,.42,1500,3400,.75,55)},
+  sairPapel(){papel(.12,.55,2200,4600,.6,30)},
+  desdobrar(){papel(.26,.34,1700,4200,1.1,90);toque(.5,170,.22);papel(.46,.36,1500,3800,1.1,90);toque(.72,150,.25)},
+  dobrar(){papel(0,.32,3800,1700,1,90);toque(.26,150,.25);papel(.13,.32,3600,1500,1,90);toque(.4,165,.25)},
+  entrarPapel(){papel(0,.36,4400,1900,.6,30);toque(.33,130,.2)},
+  fecharAba(){papel(0,.36,3200,1400,.75,55);toque(.31,190,.5);papel(.31,.08,2400,1500,.7,200)}
+};
+
+async function abrir(){
+  if(ocupado||aberta)return;ocupado=true;medir();ligarSom();SOM.abrirAba();root.classList.add('acesa');vento=2.2;
+  if(calmo()){tela.style.visibility='hidden';folha.hidden=fechar.hidden=false;await anima(folha,{opacity:[0,1]},200,'ease-out')}
+  else{
+    textos.forEach(e=>anima(e,{opacity:[1,0]},220,'ease-out'));
+    await anima(aba,{transform:['rotateX(0deg)','rotateX(90deg)']},210,ENTRA);
+    aba.style.zIndex=0;
+    anima(aba,{transform:['rotateX(90deg)','rotateX(180deg)']},620,VIVA);
+    SOM.sairPapel();
+    await anima(nota,{transform:['translateY(0)','translateY(-86%)']},640,SUAVE,140);
+    rolar(0);topo.style.transform=T0;baixo.style.transform=B0;
+    dobras.hidden=false;const ini=encaixe();mov.style.transform=ini;nota.style.visibility='hidden';
+    anima(env,{transform:['translateY(0)','translateY(110vh)']},620,ENTRA);
+    anima(mov,{transform:[ini,'translate(0px,0px) scale(1)']},780);
+    SOM.desdobrar();
+    luz(topo,.3,0,620,260);luz(baixo,.3,0,620,440);
+    anima(topo,{transform:[T0,T1]},760,SUAVE,260);
+    await anima(baixo,{transform:[B0,T1]},760,SUAVE,440);
+    texto.scrollTop=0;folha.hidden=false;dobras.hidden=true;fechar.hidden=false;
+    anima(fechar,{opacity:[0,1],transform:['translateY(24px)','none']},480,VIVA);
+  }
+  folha.focus({preventScroll:true});env.tabIndex=-1;aberta=true;ocupado=false;
+}
+
+async function guardar(){
+  if(ocupado||!aberta)return;ocupado=true;ligarSom();SOM.dobrar();
+  if(calmo()){await anima(folha,{opacity:[1,0]},160,'ease-out');folha.hidden=fechar.hidden=true;tela.style.visibility=''}
+  else{
+    const puxada=folha.style.transform||'translate(0px,0px) scale(1)';
+    mov.style.transform=puxada;topo.style.transform=baixo.style.transform=T1;
+    dobras.hidden=false;rolar(texto.scrollTop);folha.hidden=true;fechar.hidden=true;folha.style.transform='';
+    luz(baixo,0,.3,380);luz(topo,0,.3,380,110);
+    anima(baixo,{transform:[T1,B0]},420,SAI);
+    await anima(topo,{transform:[T1,T0]},420,SAI,110);
+    // o encaixe é medido com o envelope já no lugar final
+    env.style.transform='';const fim=encaixe();
+    anima(env,{transform:['translateY(110vh)','translateY(0)']},620);
+    await anima(mov,{transform:[puxada,fim]},620);
+    nota.style.visibility='';dobras.hidden=true;
+    SOM.entrarPapel();
+    await anima(nota,{transform:['translateY(-86%)','translateY(0)']},380,SAI);
+    SOM.fecharAba();
+    await anima(aba,{transform:['rotateX(180deg)','rotateX(90deg)']},190,ENTRA);
+    aba.style.zIndex='';
+    await anima(aba,{transform:['rotateX(90deg)','rotateX(0deg)']},420,VIVA);
+    textos.forEach(e=>anima(e,{opacity:[0,1]},300,'ease-out'));
+  }
+  env.tabIndex=0;aberta=false;ocupado=false;env.focus({preventScroll:true});
+}
+
+env.addEventListener('click',abrir);
+fechar.addEventListener('click',guardar);
+addEventListener('keydown',e=>{
+  if(!aberta)return;
+  if(e.key==='Escape')guardar();
+  if(e.key==='Tab'){e.preventDefault();(document.activeElement===fechar?folha:fechar).focus()}});
+
+// puxar a folha para baixo também guarda a carta
+let y0=null,dy=0;
+folha.addEventListener('touchstart',e=>{y0=aberta&&!ocupado&&texto.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+folha.addEventListener('touchmove',e=>{
+  if(y0===null)return;
+  const d=e.touches[0].clientY-y0;
+  if(d<=0&&!dy){y0=null;return}
+  dy=Math.max(d,0);if(e.cancelable)e.preventDefault();
+  folha.style.transform=`translate(0px,${dy*.6}px) scale(${1-Math.min(dy,400)/5000})`},{passive:false});
+const solta=()=>{
+  if(y0===null||!dy)return;y0=null;
+  if(dy>110&&!ocupado)guardar();
+  else{const de=folha.style.transform;folha.style.transform='';folha.animate({transform:[de,'none']},{duration:480,easing:VIVA})}dy=0};
+folha.addEventListener('touchend',solta);folha.addEventListener('touchcancel',solta);
+
+// neve; abrir a carta levanta um sopro de vento
+const tela2=$('neve'),cx=tela2.getContext('2d');let flocos=[];
+const cobrir=()=>{const q=Math.min(devicePixelRatio,2);tela2.width=innerWidth*q;tela2.height=innerHeight*q;cx.setTransform(q,0,0,q,0,0);
+  flocos=Array.from({length:Math.min(110,innerWidth*innerHeight/5200|0)},()=>{const z=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,z,r:.8+z*2.2,f:Math.random()*6.3}})};
+let antes=0;
+const nevar=t=>{
+  const dt=Math.min((t-antes)/1000,.05);antes=t;vento*=Math.exp(-1.3*dt);
+  cx.clearRect(0,0,innerWidth,innerHeight);cx.fillStyle='#fff';
+  for(const p of flocos){
+    p.y+=(16+p.z*34-vento*(.4+p.z)*150)*dt;p.x+=(Math.sin(t/1600+p.f)*9+vento*Math.cos(p.f)*120)*dt;
+    if(p.y>innerHeight+4)p.y=-4;if(p.y<-6)p.y=innerHeight+3;if(p.x>innerWidth+4)p.x=-4;if(p.x<-4)p.x=innerWidth+4;
+    cx.globalAlpha=.35+p.z*.5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+  if(!calmo())requestAnimationFrame(nevar)};
+cobrir();addEventListener('resize',()=>{cobrir();if(calmo())nevar(0)});requestAnimationFrame(nevar);
+
+if(!calmo())env.animate({transform:['translateY(70vh) rotate(-7deg)','none']},{duration:1000,easing:VIVA});
+}
+</script>
+</body>
+</html>
