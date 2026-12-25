@@ -80,18 +80,40 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-hei
 .f .texto{position:absolute;left:0;width:100%;height:var(--ph);overflow:hidden}
 
 .folha{border-radius:6px;background:var(--papel);box-shadow:0 30px 60px -18px #03150fb3;outline:none;overflow:hidden}
-.folha .texto{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.folha{touch-action:pinch-zoom}
+.folha .texto{height:100%;overflow:hidden}
+.folha .texto.rola{overflow-y:auto;touch-action:pan-y pinch-zoom}  /* só em telas baixas demais para ler */
 .vinco::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(#0000 calc(33.33% - 9px),#00000009 33.33%,#0000 calc(33.33% + 1px),#0000 calc(66.66% - 9px),#00000009 66.66%,#0000 calc(66.66% + 1px))}
-.texto{color:var(--tinta);font:400 17.5px/1.5 var(--carta);padding:36px 28px 26px;scrollbar-width:none}
+.texto{color:var(--tinta);font:400 calc(17.5px*var(--k,1))/1.5 var(--carta);padding:2.05em 1.6em 1.4em;scrollbar-width:none}
 .texto::-webkit-scrollbar{display:none}
-.texto h2{margin:0 0 14px;font:600 28px/1.1 var(--carta);letter-spacing:-.015em}
-.texto p{margin:0 0 13px;text-wrap:pretty}
+.texto h2{margin:0 0 .5em;font:600 1.6em/1.1 var(--carta);letter-spacing:-.015em}
+.texto p{margin:0 0 .74em;text-wrap:pretty}
 /* quadrinho: moldura de madeira, passe-partout branco e a foto */
-.texto .foto{margin:22px auto 8px;width:min(264px,23vh);padding:13px;border:9px solid #6b4226;border-color:#7d5030 #5d3820 #54321c #734829;border-radius:3px;background:#fffdf8;box-shadow:inset 0 2px 5px #0000002e,0 1px 2px #0003,0 14px 22px -10px #03150f99;rotate:-2deg}
-.texto .foto img{display:block;width:100%;aspect-ratio:1;object-fit:cover;box-shadow:0 0 0 1px #00000026}
-.texto .fim{margin:20px 0 0;font-weight:600}
-@media(min-width:600px){.texto{padding:48px 60px 36px}}
+.texto .foto{margin:1.25em 0 .45em;text-align:center}
+.moldura{display:block;width:11.4em;padding:.7em;border:solid;border-width:.5em;border-color:#7d5030 #5d3820 #54321c #734829;border-radius:3px;background:#fffdf8;box-shadow:inset 0 2px 5px #0000002e,0 1px 2px #0003,0 14px 22px -10px #03150f99}
+.moldura img{display:block;width:9em;height:9em;object-fit:cover;box-shadow:0 0 0 1px #00000026}
+.foto .moldura{margin:0 auto;rotate:-2deg;transition:scale .25s cubic-bezier(.2,.9,.25,1)}
+.foto .moldura:active{scale:.96}
+.foto .moldura:focus-visible{outline:3px solid var(--campo2);outline-offset:3px}
+/* telas mais baixas: quadrinho menor, letra maior */
+@media(max-aspect-ratio:1/1) and (max-height:760px){.texto .foto{font-size:.78em}}
+/* celular deitado: foto ao lado do texto */
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+  .guirlanda{display:none}
+  .folha .texto{position:relative}
+  .texto{padding:1.4em 1.8em 1em}
+  .texto:has(.foto){padding-right:14.6em}
+  .texto .foto{position:absolute;right:1.6em;top:50%;translate:0 -50%;margin:0}
+}
+/* foto ampliada */
+.ampliada{position:fixed;inset:0;margin:auto;width:min(92vw,76vh,680px);height:fit-content;max-width:none;max-height:none;padding:0;border:0;background:none;overflow:visible;text-align:center}
+.ampliada::backdrop{background:#03150fd9}
+.ampliada .moldura{font-size:calc(min(92vw,76vh,680px)/11.4);cursor:pointer}
+.ampliada button{height:48px;margin-top:18px;padding:0 26px;border-radius:24px;background:#b3101f;color:#fff;font-weight:600}
+.ampliada button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.texto .fim{margin:1.15em 0 0;font-weight:600}
+@media(min-width:600px){.texto{padding:2.5em 3.4em 1.6em}}
 
 .fechar{z-index:6;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50%;height:48px;padding:0 26px;border-radius:24px;font-weight:600;
   background:#b3101f;box-shadow:0 8px 20px -8px var(--sombra);transition:scale .25s cubic-bezier(.2,.9,.25,1)}
@@ -110,7 +132,7 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-hei
 .luzes .h{opacity:0;transition:opacity .5s}
 .acesa .b{opacity:1}.acesa .h{opacity:.42}
 .vila{bottom:0;height:max(150px,21vh,13.6vw);overflow:visible;z-index:3}
-.guirlanda{display:block;width:calc(100% + 24px);margin:-22px -12px 8px}
+.guirlanda{display:block;position:relative;left:50%;translate:-50%;width:calc((100% + 24px)*min(1,var(--k,1)));margin:-1.25em 0 .45em}
 </style>
 </head>
 <body>
@@ -123,7 +145,7 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-hei
   <p>Mas, minha princesa, você sabe que eu te amo.</p>
   <p>Um feliz Natal para você e todo mundo da sua família!</p>
   <p class="fim">Do seu namorado, Gabriel</p>
-  <figure class="foto"><img src="foto.jpg" alt="Nós dois juntos na orla, no pôr do sol" onerror="this.parentNode.remove()"></figure>
+  <figure class="foto"><button class="moldura" type="button" aria-label="Ampliar a foto"><img src="foto.jpg" alt="Nós dois juntos na orla, no pôr do sol" onerror="this.closest('figure').remove()"></button></figure>
 </template>
 
 <!-- ===== CARTA VERMELHA: texto criptografado, só abre com a senha (ver README) ===== -->
@@ -141,6 +163,11 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-hei
     </div>
   </div>
 </main>
+
+<dialog class="ampliada" id="ampliada" aria-label="Foto ampliada">
+  <span class="moldura" id="quadro"><img src="foto.jpg" alt="Nós dois juntos na orla, no pôr do sol"></span>
+  <button type="button" id="fecharFoto">Fechar foto</button>
+</dialog>
 
 <dialog class="popup" id="popup" aria-labelledby="pergunta">
   <form id="senha" novalidate>
@@ -241,7 +268,19 @@ const medir=()=>{
   pw=Math.min(innerWidth-32,560);ph=Math.round(Math.min(innerHeight-116,pw*2.05,820));
   root.style.setProperty('--pw',pw+'px');root.style.setProperty('--ph',ph+'px');
   for(const c of cartas)c.nota.style.height=Math.min(c.env.offsetHeight*.92,c.env.offsetWidth*.9*(ph/3)/pw)+'px'};
-medir();addEventListener('resize',medir);
+// acha o maior tamanho de letra em que a carta inteira cabe no papel, sem rolagem
+const ajustar=()=>{
+  const oculta=folha.hidden,cabe=k=>{root.style.setProperty('--k',k);return texto.scrollHeight<=texto.clientHeight};
+  if(oculta){folha.style.visibility='hidden';folha.hidden=false}
+  texto.classList.remove('rola');
+  let a=.6,b=1.15;
+  if(!cabe(a))texto.classList.add('rola'),cabe(.85);
+  else if(!cabe(b)){for(let i=0;i<8;i++){const m=(a+b)/2;cabe(m)?a=m:b=m}cabe(a)}
+  if(oculta){folha.hidden=true;folha.style.visibility=''}};
+medir();addEventListener('resize',()=>{medir();if(aberta)ajustar()});
+if(document.fonts){
+  for(const p of[400,600])document.fonts.load(`${p} 17px "Source Serif 4"`).catch(()=>{});
+  document.fonts.addEventListener('loadingdone',()=>{if(texto.innerHTML)ajustar()})}
 
 // posição que encaixa o painel do meio exatamente sobre o papel do envelope
 const encaixe=()=>{
@@ -292,7 +331,7 @@ async function abrir(c){
   if(ocupado||aberta)return;ocupado=true;
   ({env,nota,aba}=c);outra=cartas.find(x=>x!==c).env;
   [texto,...mov.querySelectorAll('.texto')].forEach(el=>el.innerHTML=c.html);
-  medir();ligarSom();SOM.abrirAba();root.classList.add('acesa');vento=2.2;
+  medir();ajustar();ligarSom();SOM.abrirAba();root.classList.add('acesa');vento=2.2;
   if(calmo()){tela.style.visibility='hidden';folha.hidden=fechar.hidden=false;await anima(folha,{opacity:[0,1]},200,'ease-out')}
   else{
     textos.forEach(e=>anima(e,{opacity:[1,0]},220,'ease-out'));
@@ -375,24 +414,23 @@ senha.addEventListener('submit',async e=>{
   destrancar.disabled=false});
 fechar.addEventListener('click',guardar);
 addEventListener('keydown',e=>{
-  if(!aberta)return;
+  if(!aberta||ampliada.open)return;
   if(e.key==='Escape')guardar();
-  if(e.key==='Tab'){e.preventDefault();(document.activeElement===fechar?folha:fechar).focus()}});
+  if(e.key==='Tab'){e.preventDefault();const l=[folha,texto.querySelector('button'),fechar].filter(Boolean),n=l.length;l[(Math.max(0,l.indexOf(document.activeElement))+(e.shiftKey?n-1:1))%n].focus()}});
 
-// puxar a folha para baixo também guarda a carta
-let y0=null,dy=0;
-folha.addEventListener('touchstart',e=>{y0=aberta&&!ocupado&&texto.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
-folha.addEventListener('touchmove',e=>{
-  if(y0===null)return;
-  const d=e.touches[0].clientY-y0;
-  if(d<=0&&!dy){y0=null;return}
-  dy=Math.max(d,0);if(e.cancelable)e.preventDefault();
-  folha.style.transform=`translate(0px,${dy*.6}px) scale(${1-Math.min(dy,400)/5000})`},{passive:false});
-const solta=()=>{
-  if(y0===null||!dy)return;y0=null;
-  if(dy>110&&!ocupado)guardar();
-  else{const de=folha.style.transform;folha.style.transform='';folha.animate({transform:[de,'none']},{duration:480,easing:VIVA})}dy=0};
-folha.addEventListener('touchend',solta);folha.addEventListener('touchcancel',solta);
+// tocar na foto amplia; ela sai do quadrinho e volta para ele
+const ampliada=$('ampliada'),quadro=$('quadro');let origem=null,fechando=false;
+const doQuadrinho=()=>{const o=origem.getBoundingClientRect(),q=quadro.getBoundingClientRect();
+  return`translate(${o.left+o.width/2-q.left-q.width/2}px,${o.top+o.height/2-q.top-q.height/2}px) rotate(-2deg) scale(${origem.offsetWidth/q.width})`};
+texto.addEventListener('click',e=>{
+  origem=e.target.closest('.foto .moldura');if(!origem||ocupado||!aberta)return;
+  ampliada.showModal();if(!calmo())anima(quadro,{transform:[doQuadrinho(),'none']},520)});
+const fecharFoto=async()=>{
+  if(!ampliada.open||fechando)return;fechando=true;
+  if(!calmo())await anima(quadro,{transform:['none',doQuadrinho()]},240,SAI);
+  quadro.style.transform='';ampliada.close();fechando=false};
+ampliada.addEventListener('click',fecharFoto);
+ampliada.addEventListener('cancel',e=>{e.preventDefault();fecharFoto()});
 
 // neve; abrir a carta levanta um sopro de vento
 const tela2=$('neve'),cx=tela2.getContext('2d');let flocos=[];
