@@ -1,11 +1,15 @@
 # Carta de Natal
 
-Carta interativa para celular: toque no envelope, o papel sai, se desdobra e mostra o texto, com sons sincronizados.
+Carta interativa para celular: toque no envelope, digite a senha, o papel sai, se desdobra e mostra o texto, com sons sincronizados.
 
 Abra o `index.html` no navegador. Não precisa instalar nada.
 
 ## Como editar
 
-- **Texto:** bloco `TEXTO DA CARTA`
+- **Texto:** fica criptografado (PBKDF2-SHA256 com 600 mil iterações + AES-256-GCM; base64 de sal de 16 bytes, IV de 12 bytes e texto cifrado) no `<template id="carta">`. Para mudar o texto ou a senha, gere esse bloco de novo. Nunca escreva a senha neste repositório.
 - **Cores e fontes:** bloco `IDENTIDADE`
 - **Volume dos sons:** `VOLUME`, de 0 a 1
+
+## Segunda carta (sem senha)
+
+Fica em `hoje/index.html`. A foto é o arquivo `hoje/foto.jpg` (vertical, 4:5); sem ela, a carta abre só com o texto.

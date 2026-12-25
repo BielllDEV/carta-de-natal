@@ -36,6 +36,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);line-height:1.05;letter-spacing:-.025em;text-align:center;text-wrap:balance;max-width:9em}
 .dica{align-self:start;margin:34px 0 0;font-size:17px}
 
+.tela:has(.senha:not([hidden])){z-index:4}
+.senha{position:relative;z-index:1;align-self:start;margin:26px 0 0;display:flex;gap:8px;width:min(84vw,340px)}
+.senha input{flex:1;min-width:0;height:48px;padding:0 18px;border:0;border-radius:24px;background:#fff;color:var(--tinta);font:400 17px var(--ui)}
+.senha button{height:48px;padding:0 22px;border-radius:24px;background:var(--ouro);color:var(--campo);font-weight:600}
+.senha input:focus-visible,.senha button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.senha button:disabled{opacity:.6}
+
 .env{--w:min(84vw,400px,58vh);position:relative;width:var(--w);aspect-ratio:340/240;perspective:1100px;border-radius:16px;transition:scale .35s cubic-bezier(.2,.9,.25,1)}
 .env:active{scale:.965}
 .env:focus-visible{outline:3px solid #fff;outline-offset:10px}
@@ -95,22 +102,15 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 </head>
 <body>
 
-<!-- ===== TEXTO DA CARTA: edite só aqui ===== -->
-<template id="carta">
-  <h2>Feliz Natal, amor.</h2>
-  <p>Esse ano teve muita estrada entre o Rio e São Paulo, e eu faria tudo de novo só para ver você.</p>
-  <p>Com você, até dia ruim fica mais leve. A gente fala besteira, ri de tudo e, quando vejo, já passou.</p>
-  <p>Agora vem a faculdade, e eu escolhi este presente para você usar bastante. Vou te apoiar em cada passo dessa fase nova, e você pode contar comigo para tudo.</p>
-  <p>Obrigado por cuidar de mim e me deixar cuidar de você. Te amo muito, minha princesa.</p>
-  <p class="fim">Do seu jumento e namorado</p>
-</template>
+<!-- ===== TEXTO DA CARTA: criptografado, só abre com a senha (ver README) ===== -->
+<template id="carta">2xhobjk/BGEtSJR+osOO9wuRaRw6Tb1e5sisOm0439tmmcazHRRoMKtEqtR0Z5x/pP5ioFG51BuhmWFHF18nvj5qjuekAI8+SPZKo5i7J+bNqS5HZ3UOOeLvDLBoJXl1QXVQli+kOqdhPJLybJywTHuZc/OqeZobGZ00R4Q9ahimOkz9Cr6vn75GnrEuYJJj9tDVgxAtWLNyyS5mCZrdDTC/OqTv0Zbtmw6g007uo2VhLAfzvzgvLVGd6E96ivee93TWdwmvejbH0pH6JqBDk8xi/S9jPmpX3uXf6f2vg0hfw723l9BlQaHVEnY/XEI1kS0Gb6/J5yczPeVkvVznN2i5Ai0ZsFFLV9AvglhhhBACyhe/xZy4twjVnmtnjo0pMKhccUxnmeBxe5E6DVfcKnLn3vMbz5gB3C5L3ycytgrPLouvQx3pmQpqxCStWfdUlyZNn+rGXEHYy2+hYMSPxD9zQlHmqKT37/D+zDbgyuQWzfPOy0TbizWakPUja5YTRTzfXbVmIZLFcfwgtrgv35CuKfkYie0d0F4Sr8lyckRJSADgnvjRcBjj3zWO9afQULSPhbQzLygh67w0ROBaW9jHtQP2NOmIPz9mIWDbnN+aEZuDs8Jv1FviKoEiMQ7r8Df/LRoas4hWQpmAaVXI2iOr77L5HI0+kPmg/za5fy0gUKEgqtJrKowFbMqQNWQo6lvEzkixEHLcnmG3375uLMcdhy5qBUuLOPcUA4uXD8NcJPAhOWenkjkYLESHFL2h+HovMd9nx7xcy53rPtnev8ZN7VXSkNOCW+NrWg==</template>
 
 <svg class="luzes" id="luzes" aria-hidden="true"></svg>
 <svg class="vila" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="vila"></svg>
 <canvas id="neve" aria-hidden="true"></canvas>
 
 <main class="tela" id="tela">
-  <h1 id="titulo">Chegou uma carta de Natal</h1>
+  <h1 id="titulo" aria-live="polite">Chegou uma carta de Natal</h1>
   <button class="env" id="env" aria-label="Abrir a carta de Natal">
     <span class="sombra"></span>
     <svg viewBox="0 0 340 240" aria-hidden="true"><defs><pattern id="forro" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="var(--forro)"/><path id="e" d="M8.500 3.500l1.500 3.500 3.500 1.500-3.500 1.500-1.500 3.500-1.500-3.500-3.500-1.500 3.500-1.500Z" fill="var(--ouro)"/><use href="#e" x="17" y="17"/></pattern></defs><rect width="340" height="240" rx="14" fill="url(#forro)"/></svg>
@@ -140,6 +140,10 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
     </span>
   </button>
   <p class="dica" id="dica">Toque para abrir</p>
+  <form class="senha" id="senha" hidden>
+    <input id="campo" type="password" placeholder="Senha" aria-label="Senha da carta" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+    <button id="destrancar">Abrir</button>
+  </form>
 </main>
 
 <div class="palco dobras" id="dobras" aria-hidden="true" hidden><div class="mov" id="mov"></div></div>
@@ -160,7 +164,6 @@ const guirlanda=()=>{
     for(const v of[-1,1])a+=`<path d="M${x} ${y(x).toFixed(1)}l${d*l*.75} ${v*l*.8}" stroke="${c}"/>`}
   for(const x of[40,95,150,205,260])for(const[u,v]of[[-4,1],[4,0],[0,7]])b+=`<circle cx="${x+u}" cy="${(y(x)+v).toFixed(1)}" r="4.300" fill="#cc1b2b"/><circle cx="${x+u-1.3}" cy="${(y(x)+v-1.4).toFixed(1)}" r="1.100" fill="#fff" opacity=".8"/>`;
   return`<svg class="guirlanda" viewBox="0 0 300 54" aria-hidden="true"><g stroke-width="1.700" stroke-linecap="round">${a}</g>${b}</svg>`};
-const conteudo=guirlanda()+$('carta').innerHTML;
 
 // vila na neve
 const pinho=(x,y,h,c)=>{const w=h*.3;let p=`<path d="M${x-h*.03} ${y-h*.1}h${h*.06}v${h*.14}h${-h*.06}Z" fill="#3b2a20"/>`;
@@ -180,9 +183,8 @@ const cordao=()=>{
       o+=`<circle class="h" cx="${x}" cy="${y+10}" r="15" fill="${q}" filter="url(#brilho)" ${d}/><path d="M${x-2.5} ${y-1}h5v5h-5Z" fill="#03150f"/><path class="b" d="M${x} ${y+17}c-7-5-6-13-2.500-13h5c3.500 0 4.500 8-2.500 13Z" fill="${q}" ${d}/>`}}
   $('luzes').innerHTML=`<defs><filter id="brilho" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="${fio}" fill="none" stroke="#03150f" stroke-width="1.800"/>${o}`};
 cordao();addEventListener('resize',cordao);
-texto.innerHTML=conteudo;
 // painéis: 0 = meio, 1 = baixo, 2 = topo
-mov.innerHTML=[1,2,0].map(n=>`<div class="p"><div class="f"><div class="texto" style="top:calc(var(--ph)/-3*${n})">${conteudo}</div><i></i></div><div class="v"></div></div>`).join('');
+mov.innerHTML=[1,2,0].map(n=>`<div class="p"><div class="f"><div class="texto" style="top:calc(var(--ph)/-3*${n})"></div><i></i></div><div class="v"></div></div>`).join('');
 const [meio,baixo,topo]=mov.children;
 
 // mola amostrada em linear(); navegadores antigos usam bezier
@@ -299,7 +301,29 @@ async function guardar(){
   env.tabIndex=0;aberta=false;ocupado=false;env.focus({preventScroll:true});
 }
 
-env.addEventListener('click',abrir);
+// ===== SENHA: decifra o texto da carta (PBKDF2 + AES-GCM). Sem a senha, o texto não existe na página =====
+const senha=$('senha'),campo=$('campo'),destrancar=$('destrancar'),titulo=$('titulo'),convite=titulo.textContent;
+let trancada=true;
+const decifrar=async s=>{
+  const d=Uint8Array.from(atob($('carta').innerHTML.trim()),c=>c.charCodeAt(0)),k=crypto.subtle;
+  const base=await k.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveKey']);
+  const chave=await k.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new TextDecoder().decode(await k.decrypt({name:'AES-GCM',iv:d.slice(16,28)},chave,d.slice(28)))};
+env.addEventListener('click',()=>{
+  if(!trancada)return abrir();
+  $('dica').hidden=true;senha.hidden=false;titulo.textContent='Qual é a senha?';campo.focus()});
+senha.addEventListener('submit',async e=>{
+  e.preventDefault();if(destrancar.disabled)return;
+  ligarSom();destrancar.disabled=true;
+  try{
+    const html=guirlanda()+await decifrar(campo.value.trim().toLowerCase());
+    [texto,...mov.querySelectorAll('.texto')].forEach(el=>el.innerHTML=html);
+    trancada=false;campo.blur();campo.value='';senha.hidden=true;$('dica').hidden=false;titulo.textContent=convite;abrir();
+  }catch{
+    titulo.textContent='Senha errada, tente de novo';campo.select();
+    if(!calmo())senha.animate({transform:['none','translateX(-9px)','translateX(7px)','translateX(-4px)','none']},{duration:380,easing:'ease-out'});
+  }
+  destrancar.disabled=false});
 fechar.addEventListener('click',guardar);
 addEventListener('keydown',e=>{
   if(!aberta)return;
