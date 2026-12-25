@@ -12,6 +12,6 @@ Abra o `index.html` no navegador. Não precisa instalar nada.
 
 ## As duas cartas
 
-- **Creme, sem senha:** texto no `<template id="hoje">` e foto no arquivo `foto.jpg` (vertical, 4:5). Sem a foto, a carta abre só com o texto.
+- **Creme, sem senha:** texto no `<template id="hoje">` e foto no arquivo `foto.jpg` (quadrada). Sem a foto, a carta abre só com o texto.
 - **Vermelha, com senha:** texto criptografado no `<template id="carta">`.
 - `hoje/` só redireciona para a página principal.
