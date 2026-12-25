@@ -17,6 +17,7 @@
   --aba:#dc2a3a;
   --forro:#14503d;       /* forro do envelope */
   --ouro:#f3c552;
+  --selo:#f3c552;--selo2:#e2ae35;--dobra:#3a0309;
   --neve:#f4f8f6;
   --papel:#ffffff;
   --verso:#efeeec;
@@ -31,19 +32,23 @@ body{background:linear-gradient(var(--campo) 35%,var(--campo2)) fixed;color:#fff
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 
-.tela{z-index:2;position:fixed;inset:0;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;
-  padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
-h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);line-height:1.05;letter-spacing:-.025em;text-align:center;text-wrap:balance;max-width:9em}
-.dica{align-self:start;margin:34px 0 0;font-size:17px}
+.tela{z-index:2;position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.6vh,40px);
+  padding:max(56px,env(safe-area-inset-top)) 20px max(96px,16vh)}
+.cartas{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.4vh,24px)}
+.carta{position:relative;display:flex;flex-direction:column;align-items:center}
+h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-height:1.05;letter-spacing:-.025em;text-align:center;text-wrap:balance;max-width:14em}
+.dica{margin:14px 0 0;font-size:16px}
 
 .tela:has(.senha:not([hidden])){z-index:4}
-.senha{position:relative;z-index:1;align-self:start;margin:26px 0 0;display:flex;gap:8px;width:min(84vw,340px)}
+.senha{position:absolute;z-index:1;top:calc(100% - 26px);left:50%;translate:-50%;display:flex;gap:8px;width:min(84vw,340px)}
 .senha input{flex:1;min-width:0;height:48px;padding:0 18px;border:0;border-radius:24px;background:#fff;color:var(--tinta);font:400 17px var(--ui)}
 .senha button{height:48px;padding:0 22px;border-radius:24px;background:var(--ouro);color:var(--campo);font-weight:600}
 .senha input:focus-visible,.senha button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .senha button:disabled{opacity:.6}
 
-.env{--w:min(84vw,400px,58vh);position:relative;width:var(--w);aspect-ratio:340/240;perspective:1100px;border-radius:16px;transition:scale .35s cubic-bezier(.2,.9,.25,1)}
+.env{--w:min(72vw,360px,33vh);position:relative;width:var(--w);aspect-ratio:340/240;perspective:1100px;border-radius:16px;transition:scale .35s cubic-bezier(.2,.9,.25,1)}
+.creme{--envelope:#efe3cc;--aba:#f8efdd;--forro:#a81523;--selo:#cc1b2b;--selo2:#a81523;--dobra:#4a3318}
+@media(min-aspect-ratio:1/1){.cartas{flex-direction:row;gap:clamp(28px,6vw,90px)}.env{--w:min(36vw,400px,62vh)}}
 .env:active{scale:.965}
 .env:focus-visible{outline:3px solid #fff;outline-offset:10px}
 .env svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
@@ -77,6 +82,8 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 .texto::-webkit-scrollbar{display:none}
 .texto h2{margin:0 0 14px;font:600 28px/1.1 var(--carta);letter-spacing:-.015em}
 .texto p{margin:0 0 13px;text-wrap:pretty}
+.texto .foto{margin:4px auto 20px;width:min(78%,300px);padding:9px 9px 30px;background:#fff;border-radius:3px;box-shadow:0 1px 2px #0003,0 10px 24px -10px #03150f80;rotate:-2deg}
+.texto .foto img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
 .texto .fim{margin:20px 0 0;font-weight:600}
 @media(min-width:600px){.texto{padding:48px 60px 36px}}
 
@@ -102,7 +109,18 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 </head>
 <body>
 
-<!-- ===== TEXTO DA CARTA: criptografado, só abre com a senha (ver README) ===== -->
+<!-- ===== CARTA CREME, sem senha: edite o texto aqui. A foto é o arquivo foto.jpg ===== -->
+<template id="hoje">
+  <h2>Feliz Natal, meu amor.</h2>
+  <figure class="foto"><img src="foto.jpg" alt="Nós dois juntos" onerror="this.parentNode.remove()"></figure>
+  <p>Hoje eu só queria que você abrisse uma coisa feita por mim, com a gente dentro.</p>
+  <p>Olho para essa foto e lembro de como é bom estar do seu lado. Meu sorriso ali não é pose, é você.</p>
+  <p>Que o seu Natal seja leve, com comida boa e gente que te ama por perto. Eu sou uma delas, mesmo quando estou longe.</p>
+  <p>Guarda um abraço bem demorado para mim. Eu te amo.</p>
+  <p class="fim">Com todo o meu amor, Gabriel</p>
+</template>
+
+<!-- ===== CARTA VERMELHA: texto criptografado, só abre com a senha (ver README) ===== -->
 <template id="carta">2xhobjk/BGEtSJR+osOO9wuRaRw6Tb1e5sisOm0439tmmcazHRRoMKtEqtR0Z5x/pP5ioFG51BuhmWFHF18nvj5qjuekAI8+SPZKo5i7J+bNqS5HZ3UOOeLvDLBoJXl1QXVQli+kOqdhPJLybJywTHuZc/OqeZobGZ00R4Q9ahimOkz9Cr6vn75GnrEuYJJj9tDVgxAtWLNyyS5mCZrdDTC/OqTv0Zbtmw6g007uo2VhLAfzvzgvLVGd6E96ivee93TWdwmvejbH0pH6JqBDk8xi/S9jPmpX3uXf6f2vg0hfw723l9BlQaHVEnY/XEI1kS0Gb6/J5yczPeVkvVznN2i5Ai0ZsFFLV9AvglhhhBACyhe/xZy4twjVnmtnjo0pMKhccUxnmeBxe5E6DVfcKnLn3vMbz5gB3C5L3ycytgrPLouvQx3pmQpqxCStWfdUlyZNn+rGXEHYy2+hYMSPxD9zQlHmqKT37/D+zDbgyuQWzfPOy0TbizWakPUja5YTRTzfXbVmIZLFcfwgtrgv35CuKfkYie0d0F4Sr8lyckRJSADgnvjRcBjj3zWO9afQULSPhbQzLygh67w0ROBaW9jHtQP2NOmIPz9mIWDbnN+aEZuDs8Jv1FviKoEiMQ7r8Df/LRoas4hWQpmAaVXI2iOr77L5HI0+kPmg/za5fy0gUKEgqtJrKowFbMqQNWQo6lvEzkixEHLcnmG3375uLMcdhy5qBUuLOPcUA4uXD8NcJPAhOWenkjkYLESHFL2h+HovMd9nx7xcy53rPtnev8ZN7VXSkNOCW+NrWg==</template>
 
 <svg class="luzes" id="luzes" aria-hidden="true"></svg>
@@ -110,40 +128,16 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 <canvas id="neve" aria-hidden="true"></canvas>
 
 <main class="tela" id="tela">
-  <h1 id="titulo" aria-live="polite">Chegou uma carta de Natal</h1>
-  <button class="env" id="env" aria-label="Abrir a carta de Natal">
-    <span class="sombra"></span>
-    <svg viewBox="0 0 340 240" aria-hidden="true"><defs><pattern id="forro" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="var(--forro)"/><path id="e" d="M8.500 3.500l1.500 3.500 3.500 1.500-3.500 1.500-1.500 3.500-1.500-3.500-3.500-1.500 3.500-1.500Z" fill="var(--ouro)"/><use href="#e" x="17" y="17"/></pattern></defs><rect width="340" height="240" rx="14" fill="url(#forro)"/></svg>
-    <span class="nota" id="nota"></span>
-    <svg class="bolso" viewBox="0 0 340 240" aria-hidden="true">
-      <defs>
-        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
-        <filter id="s" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="-1.5" stdDeviation="3" flood-color="#3a0309" flood-opacity=".4"/></filter>
-        <clipPath id="c"><path d="M0 0H340V226a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14Z"/></clipPath>
-      </defs>
-      <g clip-path="url(#c)">
-        <path d="M0 8 160 128q10 8 0 16L0 240Z" fill="var(--envelope)"/>
-        <path d="M340 8 180 128q-10 8 0 16L340 240Z" fill="var(--envelope)"/>
-        <g filter="url(#s)"><path d="M-6 246 152 120q18-13 36 0L346 246Z" fill="var(--envelope)"/><path d="M-6 246 152 120q18-13 36 0L346 246Z" fill="url(#g1)"/></g>
-      </g>
-    </svg>
-    <span class="aba" id="aba">
-      <svg class="tras" viewBox="0 0 340 240" aria-hidden="true"><path d="M14 0H326Q340 0 336 10L188 142q-18 15-36 0L4 10Q0 0 14 0Z" fill="url(#forro)"/></svg>
-      <svg viewBox="0 0 340 240" aria-hidden="true">
-        <defs><filter id="s2" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3a0309" flood-opacity=".45"/></filter></defs>
-        <g filter="url(#s2)"><path d="M14 0H326Q340 0 336 10L188 142q-18 15-36 0L4 10Q0 0 14 0Z" fill="var(--aba)"/></g>
-        <path d="M14 .7H326" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
-        <path d="M170 95c9-1 13 4 19 8s9 11 8 19-3 14-9 19-12 7-19 7-14-2-19-8-7-11-7-19 3-14 8-19 11-6 19-7Z" fill="var(--ouro)" filter="url(#s2)"/>
-        <circle cx="170" cy="122" r="19" fill="#e2ae35"/>
-        <path d="M170 107.500l4.300 9.300 10.200 1.200-7.500 7 2 10.100-9-5-9 5 2-10.100-7.500-7 10.200-1.200Z" fill="#fff3cf"/>
-      </svg>
-    </span>
-  </button>
-  <p class="dica" id="dica">Toque para abrir</p>
+  <h1 id="titulo" aria-live="polite">Duas cartas para você</h1>
+  <div class="cartas">
+    <div class="carta"><button class="env creme" id="envHoje" aria-label="Abrir a carta creme"></button><p class="dica">Toque para abrir</p></div>
+    <div class="carta"><button class="env" id="envSenha" aria-label="Abrir a carta vermelha, com senha"></button><p class="dica" id="dica">Esta precisa de senha</p>
   <form class="senha" id="senha" hidden>
     <input id="campo" type="password" placeholder="Senha" aria-label="Senha da carta" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
     <button id="destrancar">Abrir</button>
   </form>
+    </div>
+  </div>
 </main>
 
 <div class="palco dobras" id="dobras" aria-hidden="true" hidden><div class="mov" id="mov"></div></div>
@@ -154,7 +148,38 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 <script>
 {
 const $=i=>document.getElementById(i),root=document.documentElement;
-const tela=$('tela'),env=$('env'),nota=$('nota'),aba=$('aba'),dobras=$('dobras'),mov=$('mov'),folha=$('folha'),texto=$('texto'),fechar=$('fechar');
+const tela=$('tela'),dobras=$('dobras'),mov=$('mov'),folha=$('folha'),texto=$('texto'),fechar=$('fechar');
+
+// as duas cartas usam o mesmo envelope; as cores vêm do CSS
+const envelope=(k,selo)=>`<span class="sombra"></span>
+    <svg viewBox="0 0 340 240" aria-hidden="true"><defs><pattern id="forro-${k}" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="var(--forro)"/><path id="e-${k}" d="M8.500 3.500l1.500 3.500 3.500 1.500-3.500 1.500-1.500 3.500-1.500-3.500-3.500-1.500 3.500-1.500Z" fill="var(--ouro)"/><use href="#e-${k}" x="17" y="17"/></pattern></defs><rect width="340" height="240" rx="14" fill="url(#forro-${k})"/></svg>
+    <span class="nota"></span>
+    <svg class="bolso" viewBox="0 0 340 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1-${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+        <filter id="s-${k}" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="-1.5" stdDeviation="3" style="flood-color:var(--dobra)" flood-opacity=".4"/></filter>
+        <clipPath id="c-${k}"><path d="M0 0H340V226a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14Z"/></clipPath>
+      </defs>
+      <g clip-path="url(#c-${k})">
+        <path d="M0 8 160 128q10 8 0 16L0 240Z" fill="var(--envelope)"/>
+        <path d="M340 8 180 128q-10 8 0 16L340 240Z" fill="var(--envelope)"/>
+        <g filter="url(#s-${k})"><path d="M-6 246 152 120q18-13 36 0L346 246Z" fill="var(--envelope)"/><path d="M-6 246 152 120q18-13 36 0L346 246Z" fill="url(#g1-${k})"/></g>
+      </g>
+    </svg>
+    <span class="aba">
+      <svg class="tras" viewBox="0 0 340 240" aria-hidden="true"><path d="M14 0H326Q340 0 336 10L188 142q-18 15-36 0L4 10Q0 0 14 0Z" fill="url(#forro-${k})"/></svg>
+      <svg viewBox="0 0 340 240" aria-hidden="true">
+        <defs><filter id="s2-${k}" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" style="flood-color:var(--dobra)" flood-opacity=".45"/></filter></defs>
+        <g filter="url(#s2-${k})"><path d="M14 0H326Q340 0 336 10L188 142q-18 15-36 0L4 10Q0 0 14 0Z" fill="var(--aba)"/></g>
+        <path d="M14 .7H326" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+        <path d="M170 95c9-1 13 4 19 8s9 11 8 19-3 14-9 19-12 7-19 7-14-2-19-8-7-11-7-19 3-14 8-19 11-6 19-7Z" fill="var(--selo)" filter="url(#s2-${k})"/>
+        <circle cx="170" cy="122" r="19" fill="var(--selo2)"/>
+        ${selo}
+      </svg>
+    </span>`;
+const montar=(b,k,selo)=>{b.innerHTML=envelope(k,selo);return{env:b,nota:b.querySelector('.nota'),aba:b.querySelector('.aba'),html:null}};
+const cHoje=montar($('envHoje'),'h',`<path d="M170 134C160 126 157 121 157 117a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2C183 121 180 126 170 134Z" fill="#fff3cf"/>`),cSenha=montar($('envSenha'),'s',`<path d="M170 107.500l4.300 9.300 10.200 1.200-7.500 7 2 10.100-9-5-9 5 2-10.100-7.500-7 10.200-1.200Z" fill="#fff3cf"/>`),cartas=[cHoje,cSenha];
+let {env,nota,aba}=cHoje,outra=cSenha.env;
 
 // galho de pinheiro com frutinhas, desenhado agulha por agulha
 const guirlanda=()=>{
@@ -203,7 +228,7 @@ let vento=0,ph,pw,ocupado=false,aberta=false;
 const medir=()=>{
   pw=Math.min(innerWidth-32,560);ph=Math.round(Math.min(innerHeight-116,pw*2.05,820));
   root.style.setProperty('--pw',pw+'px');root.style.setProperty('--ph',ph+'px');
-  nota.style.height=Math.min(env.offsetHeight*.92,env.offsetWidth*.9*(ph/3)/pw)+'px'};
+  for(const c of cartas)c.nota.style.height=Math.min(c.env.offsetHeight*.92,c.env.offsetWidth*.9*(ph/3)/pw)+'px'};
 medir();addEventListener('resize',medir);
 
 // posição que encaixa o painel do meio exatamente sobre o papel do envelope
@@ -213,7 +238,7 @@ const encaixe=()=>{
 const T0='translateZ(2px) rotateX(-180deg)',T1='translateZ(0px) rotateX(0deg)',B0='translateZ(1px) rotateX(180deg)';
 const luz=(p,a,b,t,d=0)=>anima(p.querySelector('i'),{opacity:[a,b]},t,SAI,d);
 const rolar=y=>mov.querySelectorAll('.texto').forEach(e=>e.scrollTop=y);
-const textos=[$('titulo'),$('dica')];
+const textos=[$('titulo'),...document.querySelectorAll('.dica')];
 
 // ===== SONS: gerados no código, sem arquivos. VOLUME de 0 a 1 =====
 const VOLUME=.8;let ac,saida;
@@ -251,11 +276,15 @@ const SOM={
   fecharAba(){papel(0,.36,3200,1400,.75,55);toque(.31,190,.5);papel(.31,.08,2400,1500,.7,200)}
 };
 
-async function abrir(){
-  if(ocupado||aberta)return;ocupado=true;medir();ligarSom();SOM.abrirAba();root.classList.add('acesa');vento=2.2;
+async function abrir(c){
+  if(ocupado||aberta)return;ocupado=true;
+  ({env,nota,aba}=c);outra=cartas.find(x=>x!==c).env;
+  [texto,...mov.querySelectorAll('.texto')].forEach(el=>el.innerHTML=c.html);
+  medir();ligarSom();SOM.abrirAba();root.classList.add('acesa');vento=2.2;
   if(calmo()){tela.style.visibility='hidden';folha.hidden=fechar.hidden=false;await anima(folha,{opacity:[0,1]},200,'ease-out')}
   else{
     textos.forEach(e=>anima(e,{opacity:[1,0]},220,'ease-out'));
+    anima(outra,{opacity:[1,0]},220,'ease-out');
     await anima(aba,{transform:['rotateX(0deg)','rotateX(90deg)']},210,ENTRA);
     aba.style.zIndex=0;
     anima(aba,{transform:['rotateX(90deg)','rotateX(180deg)']},620,VIVA);
@@ -272,7 +301,7 @@ async function abrir(){
     texto.scrollTop=0;folha.hidden=false;dobras.hidden=true;fechar.hidden=false;
     anima(fechar,{opacity:[0,1],transform:['translateY(24px)','none']},480,VIVA);
   }
-  folha.focus({preventScroll:true});env.tabIndex=-1;aberta=true;ocupado=false;
+  folha.focus({preventScroll:true});env.tabIndex=outra.tabIndex=-1;aberta=true;ocupado=false;
 }
 
 async function guardar(){
@@ -296,31 +325,34 @@ async function guardar(){
     await anima(aba,{transform:['rotateX(180deg)','rotateX(90deg)']},190,ENTRA);
     aba.style.zIndex='';
     await anima(aba,{transform:['rotateX(90deg)','rotateX(0deg)']},420,VIVA);
-    textos.forEach(e=>anima(e,{opacity:[0,1]},300,'ease-out'));
+    [...textos,outra].forEach(e=>anima(e,{opacity:[0,1]},300,'ease-out'));
   }
-  env.tabIndex=0;aberta=false;ocupado=false;env.focus({preventScroll:true});
+  env.tabIndex=outra.tabIndex=0;aberta=false;ocupado=false;env.focus({preventScroll:true});
 }
 
 // ===== SENHA: decifra o texto da carta (PBKDF2 + AES-GCM). Sem a senha, o texto não existe na página =====
 const senha=$('senha'),campo=$('campo'),destrancar=$('destrancar'),titulo=$('titulo'),convite=titulo.textContent;
-let trancada=true;
+cHoje.html=guirlanda()+$('hoje').innerHTML;new Image().src='foto.jpg';
+const fecharSenha=()=>{campo.blur();campo.value='';campo.placeholder='Senha';senha.hidden=true;$('dica').style.visibility='';titulo.textContent=convite};
 const decifrar=async s=>{
   const d=Uint8Array.from(atob($('carta').innerHTML.trim()),c=>c.charCodeAt(0)),k=crypto.subtle;
   const base=await k.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveKey']);
   const chave=await k.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return new TextDecoder().decode(await k.decrypt({name:'AES-GCM',iv:d.slice(16,28)},chave,d.slice(28)))};
-env.addEventListener('click',()=>{
-  if(!trancada)return abrir();
-  $('dica').hidden=true;senha.hidden=false;titulo.textContent='Qual é a senha?';campo.focus()});
+cHoje.env.addEventListener('click',()=>{if(ocupado||aberta)return;fecharSenha();abrir(cHoje)});
+cSenha.env.addEventListener('click',()=>{
+  if(ocupado||aberta)return;
+  if(cSenha.html)return abrir(cSenha);
+  $('dica').style.visibility='hidden';senha.hidden=false;titulo.textContent='Qual é a senha?';campo.focus()});
 senha.addEventListener('submit',async e=>{
   e.preventDefault();if(destrancar.disabled)return;
   ligarSom();destrancar.disabled=true;
   try{
-    const html=guirlanda()+await decifrar(campo.value.trim().toLowerCase());
-    [texto,...mov.querySelectorAll('.texto')].forEach(el=>el.innerHTML=html);
-    trancada=false;campo.blur();campo.value='';senha.hidden=true;$('dica').hidden=false;titulo.textContent=convite;abrir();
+    cSenha.html=guirlanda()+await decifrar(campo.value.trim().toLowerCase());
+    if(!senha.hidden){fecharSenha();abrir(cSenha)}
   }catch{
-    titulo.textContent='Senha errada, tente de novo';campo.select();
+    if(senha.hidden){destrancar.disabled=false;return}
+    titulo.textContent='Senha errada, tente de novo';campo.value='';campo.placeholder='Senha errada';campo.focus();
     if(!calmo())senha.animate({transform:['none','translateX(-9px)','translateX(7px)','translateX(-4px)','none']},{duration:380,easing:'ease-out'});
   }
   destrancar.disabled=false});
@@ -360,7 +392,7 @@ const nevar=t=>{
   if(!calmo())requestAnimationFrame(nevar)};
 cobrir();addEventListener('resize',()=>{cobrir();if(calmo())nevar(0)});requestAnimationFrame(nevar);
 
-if(!calmo())env.animate({transform:['translateY(70vh) rotate(-7deg)','none']},{duration:1000,easing:VIVA});
+if(!calmo())cartas.forEach((c,i)=>c.env.animate({transform:[`translateY(${100-i*20}vh) rotate(${i?7:-7}deg)`,'none']},{duration:1000+i*160,easing:VIVA}));
 }
 </script>
 </body>
