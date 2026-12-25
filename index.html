@@ -87,9 +87,9 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-hei
 .texto::-webkit-scrollbar{display:none}
 .texto h2{margin:0 0 14px;font:600 28px/1.1 var(--carta);letter-spacing:-.015em}
 .texto p{margin:0 0 13px;text-wrap:pretty}
-.texto .foto{margin:4px auto 22px;width:100%;max-width:min(380px,42vh);overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #0000000f,0 14px 30px -12px #03150f80}
-.texto .foto img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.texto .foto figcaption{padding:13px 18px 15px;font:600 16px/1.3 var(--ui);color:var(--campo)}
+/* quadrinho: moldura de madeira, passe-partout branco e a foto */
+.texto .foto{margin:26px auto 14px;width:200px;padding:13px;border:9px solid #6b4226;border-color:#7d5030 #5d3820 #54321c #734829;border-radius:3px;background:#fffdf8;box-shadow:inset 0 2px 5px #0000002e,0 1px 2px #0003,0 14px 22px -10px #03150f99;rotate:-2deg}
+.texto .foto img{display:block;width:100%;aspect-ratio:1;object-fit:cover;box-shadow:0 0 0 1px #00000026}
 .texto .fim{margin:20px 0 0;font-weight:600}
 @media(min-width:600px){.texto{padding:48px 60px 36px}}
 
@@ -118,12 +118,12 @@ h1{margin:0;font-weight:600;font-size:clamp(28px,min(8.4vw,6.4vh),52px);line-hei
 <!-- ===== CARTA CREME, sem senha: edite o texto aqui. A foto é o arquivo foto.jpg ===== -->
 <template id="hoje">
   <h2>Feliz Natal, meu amor.</h2>
-  <figure class="foto"><img src="foto.jpg" alt="Nós dois juntos na orla, no pôr do sol" onerror="this.parentNode.remove()"><figcaption>Eu, você e esse pôr do sol</figcaption></figure>
   <p>Hoje eu só queria que você abrisse uma coisa feita por mim, com a gente dentro.</p>
-  <p>Olho para essa foto e lembro de como é bom estar do seu lado. O céu estava lindo, mas a melhor parte era você.</p>
+  <p>Olho para a nossa foto aqui embaixo e lembro de como é bom estar do seu lado. O céu estava lindo, mas a melhor parte era você.</p>
   <p>Que o seu Natal seja leve, com comida boa e gente que te ama por perto. Eu sou uma delas, mesmo quando estou longe.</p>
   <p>Guarda um abraço bem demorado para mim. Eu te amo.</p>
   <p class="fim">Com todo o meu amor, Gabriel</p>
+  <figure class="foto"><img src="foto.jpg" alt="Nós dois juntos na orla, no pôr do sol" onerror="this.parentNode.remove()"></figure>
 </template>
 
 <!-- ===== CARTA VERMELHA: texto criptografado, só abre com a senha (ver README) ===== -->
