@@ -78,6 +78,10 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 .fechar:active{scale:.94}
 .fechar:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
+/* crédito no rodapé: some enquanto a carta está aberta */
+.credito{position:fixed;z-index:4;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:13px;color:var(--campo);pointer-events:none;transition:opacity .3s}
+.palco:not([hidden])~.credito{opacity:0}
+
 /* cenário */
 #neve,.luzes,.vila{position:fixed;left:0;width:100%;pointer-events:none}
 #neve{inset:0;height:100%;z-index:4}
@@ -141,6 +145,7 @@ h1{align-self:center;margin:0;font-weight:600;font-size:clamp(34px,10vw,52px);li
 <div class="palco dobras" id="dobras" aria-hidden="true" hidden><div class="mov" id="mov"></div></div>
 <section class="palco folha vinco" id="folha" role="dialog" aria-modal="true" aria-label="Carta" tabindex="-1" hidden><div class="texto" id="texto"></div></section>
 <button class="fechar" id="fechar" hidden>Guardar carta</button>
+<footer class="credito">Criado por Gabriel Lopes</footer>
 
 <script>
 {
